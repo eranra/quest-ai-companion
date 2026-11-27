@@ -973,6 +973,14 @@ export function startServer(port = DEFAULT_PORT) {
   });
 }
 
+// Global crash protection for long-running daemon mode
+process.on('uncaughtException', (err) => {
+  console.error('[Server UncaughtException Guard]:', err?.stack || err?.message || err);
+});
+process.on('unhandledRejection', (reason) => {
+  console.error('[Server UnhandledRejection Guard]:', reason);
+});
+
 // When run directly from CLI (e.g. `node server/server.js`)
 if (process.argv[1] && process.argv[1].endsWith('server.js')) {
   startServer(DEFAULT_PORT).catch(err => {
